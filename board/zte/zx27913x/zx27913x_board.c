@@ -681,6 +681,9 @@ static void zwrt_register_runtime_key(const char *nm, unsigned int gpio, bool ac
 {
 	u32 i;
 
+/* D840L WPS GPIO can read low without a key pressed; only reset gates recovery. */
+	if (!strcmp(BOARD_SLUG, "sk_d840l") && !zwrt_ci_match_any(nm, "reset\0restore\0"))
+		return;
 	if (gpio >= 80U || (gpio == 0U && zwrt_gpio0_key_blocked()))
 		return;
 	if (zx_pinctrl_mux_gpio(gpio) != 0)
