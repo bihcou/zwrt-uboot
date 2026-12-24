@@ -1,0 +1,79 @@
+name: Build ZWRT U-Boot installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      boards:
+        description: "Space-separated board slugs"
+        required: true
+        default: "sk_d840l f7015tv3"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-installers.yml
+
+permissions:
+  contents: read
+
+env:
+  CROSS_COMPILE: aarch64-linux-gnu-
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross \
+            bison flex libssl-dev libgnutls28-dev uuid-dev swig device-tree-compiler \
+            python3 python3-dev python3-pyelftools
+
+      - name: Build U-Boot images
+        env:
+          BOARDS: ${{ inputs.boards || 'sk_d840l f7015tv3' }}
+        run: |
+          set -euxo pipefail
+          mkdir -p out
+          BOARDS_FILTER="$BOARDS" bash tools/zwrt_zte/build_all_zwrt_zte.sh out
+          ls -l out/*.uimg
+
+      - name: Build installers
+        env:
+          BOARDS: ${{ inputs.boards || 'sk_d840l f7015tv3' }}
+        run: |
+          set -euxo pipefail
+          read -r -a SLUGS <<< "$BOARDS"
+          for slug in "${SLUGS[@]}"; do
+            uimg="$(ls -1 out/${slug}-zx279133-uboot*.uimg | sed -n '1p')"
+            echo "uimg=$uimg"
+            test -s "$uimg"
+            args=(--board "$slug" --soc zx279133 --cc aarch64-linux-gnu-gcc)
+            case "$slug" in
+              sk_d840l)  args+=(--compat "skyworth,sk-d840l") ;;
+              f7015tv3)  args+=(--compat "zte,f7015tv3") ;;
+            esac
+            bash tools/zwrt_zte/build_installer.sh "${args[@]}" "$uimg" "out/zwrt-uboot-install-${slug}"
+            file "out/zwrt-uboot-install-${slug}"
+          done
+          cp out/zwrt-uboot-install-* out/${BOARDS%% *}-zx279133-uboot*.uimg . || true
+          for slug in "${SLUGS[@]}"; do
+            cp "out/zwrt-uboot-install-${slug}" .
+            cp out/${slug}-zx279133-uboot*.uimg .
+          done
+          sha256sum zwrt-uboot-install-* *.uimg > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: zwrt-uboot-installers
+          path: |
+            zwrt-uboot-install-*
+            *.uimg
+            SHA256SUMS.txt
+          if-no-files-found: error
