@@ -49,8 +49,6 @@
 #define BOARD_SR_HAS_MAP          0
 #define BOARD_RESET_KEY_GPIO      (0)
 #define BOARD_RESET_KEY_ACT_LOW   1
-/* Only the reset button should gate boot; WPS GPIO1.7 can read low on this board. */
-#define BOARD_RECOVERY_ONLY_RESET 1
 #define BOARD_FENCE_START         0x00200000U
 #define BOARD_FENCE_START_STR     "0x00200000"
 #define BOARD_FENCE_MIB           2U
@@ -72,8 +70,8 @@
 #define BOARD_SR_NAMED_ITEMS      { "", 0, -1 }
 #define BOARD_GPIO_LED_COUNT      9U
 #define BOARD_GPIO_LED_ITEMS      { "power", 10U, 1U, 1U, 0 }, { "pon", 63U, 1U, 0U, 1 }, { "los", 9U, 1U, 0U, 2 }, { "net", 24U, 1U, 0U, 3 }, { "lan2", 67U, 1U, 0U, 10 }, { "lan3", 68U, 1U, 0U, 11 }, { "lan4", 69U, 1U, 0U, 12 }, { "usb", 13U, 1U, 0U, 6 }, { "phone", 35U, 1U, 0U, 7 }
-#define BOARD_KEY_COUNT           1U
-#define BOARD_KEY_ITEMS           { "reset", 0U, 1U }
+#define BOARD_KEY_COUNT           2U
+#define BOARD_KEY_ITEMS           { "reset", 0U, 1U }, { "wps", 23U, 1U }
 #define BOARD_USER_PART_COUNT     2U
 #define BOARD_USER_PART_ITEMS     { "kernel", 0x00200000U, 0x01600000U, 0U }, { "ubi", 0x02000000U, 0x0e000000U, 1U }
 #define BOARD_RO_PART_COUNT       4U
