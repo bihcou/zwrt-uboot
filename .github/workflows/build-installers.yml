@@ -52,7 +52,7 @@ jobs:
             uimg="$(ls -1 out/${slug}-zx279133-uboot*.uimg | sed -n '1p')"
             echo "uimg=$uimg"
             test -s "$uimg"
-            args=(--board "$slug" --soc zx279133)
+            args=(--board "$slug" --soc zx279133 --cc aarch64-linux-gnu-gcc)
             case "$slug" in
               sk_d840l)  args+=(--compat "skyworth,sk_d840l") ;;
               f7015tv3)  args+=(--compat "zte,f7015tv3") ;;
