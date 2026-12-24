@@ -54,7 +54,7 @@ jobs:
             test -s "$uimg"
             args=(--board "$slug" --soc zx279133 --cc aarch64-linux-gnu-gcc)
             case "$slug" in
-              sk_d840l)  args+=(--compat "skyworth,sk_d840l") ;;
+              sk_d840l)  args+=(--compat "skyworth,sk-d840l") ;;
               f7015tv3)  args+=(--compat "zte,f7015tv3") ;;
             esac
             bash tools/zwrt_zte/build_installer.sh "${args[@]}" "$uimg" "out/zwrt-uboot-install-${slug}"
